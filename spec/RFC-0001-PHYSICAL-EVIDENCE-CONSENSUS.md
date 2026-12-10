@@ -2,17 +2,22 @@
 
 ```text
 Status: Draft
-Category: Standards Track
+Category: Research Draft
 Authors: DePIN-Mesh Protocol Working Group
 Date: September 2026
 Version: 0.1.0-alpha (incorporating RFC-PEC-005-FORMAL)
 ```
 
+The [research-preview profile](../docs/RESEARCH-PREVIEW.md) defines the runnable
+experiment. This RFC describes a wider proposed architecture. The protobuf
+schemas are draft data models. Hypergraph evaluation, embedded attestation,
+network agreement, and settlement are unimplemented here.
+
 ## 1. Introduction and Architectural Motivation
 
 Decentralized Physical Infrastructure Networks (DePIN) depend upon reliable assertions regarding the state and dynamics of the physical universe. Existing architectures exhibit an epistemological flaw: they conflate cryptographic message authenticity with empirical reality. A valid digital signature guarantees only that a specific private key produced an assertion; it provides no evidence that the asserted physical phenomenon occurred, that the sensing device operated within valid physical parameters, or that the physical environment was not manipulated.
 
-The Physical Evidence Consensus (PEC) protocol provides a formal, deterministic framework for verifying physical observations across distributed networks. Adopting the architecture defined by the IETF Remote ATtestation ProcedureS (RATS, RFC 9334) standard, PEC establishes a deterministic evaluation pipeline transforming untrusted sensor observations into mathematically bounded, verified physical state transitions.
+Physical Evidence Consensus (PEC) proposes deterministic appraisal of physical observation claims using explicit reference models and uncertainty. It draws on the [IETF RATS architectural model](https://www.rfc-editor.org/rfc/rfc9334.html).
 
 ## 2. Epistemological Taxonomy
 
@@ -26,7 +31,7 @@ To prevent category errors in verification logic, PEC strictly formalizes four d
   Key Integrity               Quantized Telemetry        Temporal Dynamic         ion for Settlement
 ```
 
-1. **Hardware Attestation**: Cryptographic proof of the internal execution state, firmware digest, and silicon identity of the collecting device (for example, via Physical Unclonable Functions or Secure Elements).
+1. **Hardware Attestation**: Claims about a device or its execution state, evaluated under a trust model that covers the evidence generator, endorsements, and reference values.
 2. **Sensor Observation**: Direct digital or analog output produced by a transducer converting an environmental condition into quantized telemetry.
 3. **Physical Event**: An actual thermodynamic, kinematic, or electromagnetic occurrence localized in a specific space-time coordinate $(x, y, z, t)$.
 4. **Physical Claim**: A structured proposition asserted by an agent regarding a Physical Event, submitted for decentralized verification and settlement.
@@ -53,7 +58,7 @@ Where:
 * $\mathcal{R}_{slew} = \left| \frac{dv}{dt} \right|_{max}$: Maximum physically possible rate of change based on transducer time constants.
 * $f_{sample} = [f_{min}, f_{max}]$: Required Nyquist sampling frequency bounds.
 * $\vec{C}_{calib}$: Cryptographically committed polynomial coefficients mapping raw transducer output to SI units.
-* $U_{std}$: Standard expanded measurement uncertainty evaluated under ISO/IEC Guide 98-3 (GUM).
+* $U_{std}$: Measurement uncertainty. A profile must specify whether it uses standard or expanded uncertainty and, for expanded uncertainty, the coverage factor.
 * $T_{cert}$: Temporal validity window for current factory or peer-recalibrated certificate.
 
 Telemetry received from any device asserting values outside $A_{obs}$ is rejected deterministically during phase 1 verification without invoking graph solver resources.
@@ -139,11 +144,16 @@ Subject to $\sum w = 1.0$, where:
 
 ### 6.2 Effective Independence Count ($N_{eff}$)
 
-Given $M$ raw observations with cross-dependency matrix $D \in \mathbb{R}^{M \times M}$, the dependency-weighted effective evidence count $N_{eff}$ is calculated deterministically via eigenvalue decomposition:
+For $M > 0$, assume unit diagonal and a symmetric positive-semidefinite cross-dependency matrix $D \in \mathbb{R}^{M \times M}$, the dependency-weighted effective evidence count $N_{eff}$ has the following proposed algebraic form. The elementwise form avoids an eigensolver under these assumptions:
 
 $$N_{eff} = \frac{\left(\sum_{k=1}^M \lambda_k\right)^2}{\sum_{k=1}^M \lambda_k^2} = \frac{(\text{Tr}(D))^2}{\text{Tr}(D^2)} = \frac{M^2}{\sum_{i=1}^M \sum_{j=1}^M D_{ij}^2}$$
 
 Where $\lambda_k$ are the eigenvalues of $D$. When all sources are completely coupled ($D_{ij} = 1$), $N_{eff} = 1.0$. When all sources are completely orthogonal ($D_{ij} = \delta_{ij}$), $N_{eff} = M$.
+
+Empirical weights, matrix validity, missing entries, an integer accumulation
+and rounding contract, and cross-implementation vectors are open research
+requirements. This diagnostic is not an estimate of independent observations
+until its interpretation is validated.
 
 ## 7. Physics Invariants and Proof-of-Physical-Work
 
@@ -212,7 +222,7 @@ Active stimulus carries physical risk. Actuators are categorized into strict saf
 
 ## 9. Deterministic Mathematics Profile (PEC-MATH-01)
 
-Floating-point operations are non-deterministic across heterogeneous CPU architectures (IEEE 754 allows variance in transcendentals, rounding modes, and FMA execution). All mathematical evaluations within PEC-VM adhere strictly to the `PEC-MATH-01` profile.
+A portable evaluator must specify operation order, rounding and overflow. The current Rust crate implements signed fixed-point construction and saturating addition and subtraction. The rules below outline the broader draft profile.
 
 ### 9.1 Data Representation
 
@@ -246,13 +256,13 @@ Y Coordinate:       y_{k+1} = y_k + d_k * x_k * 2^{-k}
 Where d_k = -1 if z_k < 0 else +1
 ```
 
-Precomputed 64-entry lookup tables for $\arctan(2^{-k})$ and $2^{-k}$ are hardcoded in the protocol specification to ensure identical cross-platform state transitions.
+This is a circular rotation sketch. Quantized tables, gain, finite-domain reduction, shift rounding, convergence and error budgets remain unspecified. Hyperbolic and exponential modes require separate iteration schedules and vectors.
 
-## 10. Formal Security Bounds and Non-Goals
+## 10. Research Hypotheses and Non-Goals
 
-### 10.1 Conditional Soundness ($\epsilon_s$)
+### 10.1 Candidate Soundness Model ($\epsilon_s$)
 
-Let $\mathcal{A}$ be an active adversary controlling up to fraction $\alpha_{byz}$ of network nodes and capable of physical sensor spoofing at cost function $C_{spoof}(\vec{x})$. The probability of an invalid physical claim being classified as `VALID` is bounded by:
+Let $\mathcal{A}$ be an active adversary controlling up to fraction $\alpha_{byz}$ of network nodes and capable of physical sensor spoofing at cost function $C_{spoof}(\vec{x})$. A future evaluation can ask whether the following inequality holds on a defined trial distribution:
 
 $$P(\text{DecisionState} = \text{VALID} \mid \text{Physical Reality} = \text{FALSE}) \le \epsilon_s$$
 
@@ -260,22 +270,22 @@ Where:
 
 $$\epsilon_s = \prod_{k=0}^6 \left(1 - P(I_k \text{ detects violation})\right) \cdot \exp\left(-\gamma \cdot N_{eff}\right) + P_{tamper}(\text{RoT})$$
 
-Where $\gamma$ is the cross-sensor discrimination coefficient and $P_{tamper}(\text{RoT})$ is the silicon attack failure probability.
+The coefficient $\gamma$ and hardware compromise term require definition and estimation. The product of marginal non-detection probabilities requires a justified dependence model. Shared failure can invalidate it. The equation is an unvalidated modeling proposal.
 
-### 10.2 Conditional Completeness ($\epsilon_c$)
+### 10.2 Candidate Completeness Model ($\epsilon_c$)
 
-The probability that a genuine physical event is mistakenly rejected is bounded by:
+A future evaluation can ask whether a false rejection limit holds under specified noise, fault and transport assumptions:
 
 $$P(\text{DecisionState} = \text{INVALID} \mid \text{Physical Reality} = \text{TRUE}) \le \epsilon_c$$
 
 $$\epsilon_c \le \text{erfc}\left(\frac{\epsilon_E - \mu_{noise}}{\sigma_{noise} \sqrt{2}}\right) + P_{drop}(\text{P2P})$$
 
-Ensuring that sufficiently calibrated sensors under standard noise regimes achieve deterministic acceptance.
+The noise distribution and treatment of loss require validation. Evaluate false rejection, abstention and batch errors as distinct outcomes.
 
 ### 10.3 Protocol Non-Goals
 
 To maintain rigorous architectural boundaries, PEC explicitly defines the following non-goals:
 
 1. **Universal Oracle Equivalence**: PEC does not attempt to resolve subjective, human-defined, or non-quantifiable assertions (for example, visual aesthetic quality or legal ownership).
-2. **Absolute Defense Against Perfect Physical Simulation**: If an adversary completely encloses a transducer in an airtight, thermal-regulated, electro-magnetic shielded chamber providing a perfect, continuous, multi-modal simulation of physical reality at infinite cost, PEC cannot differentiate this from physical reality without external unshielded witnesses.
+2. **Absolute Defense Against Perfect Physical Simulation**: A verifier presented with identical inputs under two different physical states produces the same output. Distinguishing those states requires additional observations or assumptions.
 3. **Low-Latency Soft Real-Time Guarantees**: PEC optimizes for mathematical determinism and epistemological certainty over sub-millisecond settlement. Final settlement coordinates require multi-source hypergraph stabilization.

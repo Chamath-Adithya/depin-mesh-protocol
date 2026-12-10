@@ -5,7 +5,7 @@ package depinmesh.pec.v1;
 // Deterministic signed Q64.64 fixed-point number representation (PEC-MATH-01).
 // Value = raw_value * 2^(-64)
 message FixedPointQ64 {
-  // Signed 128-bit integer stored as two 64-bit words (little-endian representation).
+  // Reconstruct signed raw value as high_integer * 2^64 + low_fraction.
   uint64 low_fraction = 1;
   int64 high_integer = 2;
 }
@@ -87,7 +87,7 @@ message HardwareAttestationEnvelope {
 
 // Primary evidence envelope ingested by the Physical Evidence Hypergraph (PEH).
 message PhysicalEvidenceObject {
-  // Unique 256-bit evidence identifier: SHA-256(canonical_protobuf_bytes)
+  // Proposed 256-bit evidence ID. Preimage and field exclusions are TBD.
   bytes evidence_id = 1;
 
   // Evidence classification category
@@ -116,6 +116,6 @@ message PhysicalEvidenceObject {
   FixedPointQ64 longitude = 10;
   FixedPointQ64 altitude_meters = 11;
 
-  // Ed25519 signature of the attester over canonical serialization
+  // Proposed Ed25519 signature. A versioned signing preimage is TBD.
   bytes cryptographic_signature = 12;
 }

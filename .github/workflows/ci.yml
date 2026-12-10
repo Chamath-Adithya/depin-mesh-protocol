@@ -1,10 +1,13 @@
-name: Production CI Pipeline
+name: Research Preview CI
 
 on:
   push:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -19,7 +22,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install Rust Toolchain
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@1.90.0
         with:
           components: rustfmt, clippy
 
@@ -37,7 +40,7 @@ jobs:
       - name: Run Clippy Lints
         run: |
           if [ -f Cargo.toml ]; then
-            cargo clippy --workspace --all-targets -- -D warnings
+            cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
           else
             echo "No root Cargo.toml detected, skipping cargo clippy."
           fi
@@ -55,7 +58,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install Rust Toolchain
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@1.90.0
         with:
           targets: ${{ matrix.target }}
 
@@ -66,7 +69,7 @@ jobs:
         if: matrix.target == 'x86_64-unknown-linux-gnu'
         run: |
           if [ -f Cargo.toml ]; then
-            cargo test --workspace --target ${{ matrix.target }}
+            cargo test --locked --workspace --all-targets --all-features --target ${{ matrix.target }}
           else
             echo "No root Cargo.toml detected, skipping native tests."
           fi
@@ -75,10 +78,32 @@ jobs:
         if: matrix.target == 'wasm32-unknown-unknown'
         run: |
           if [ -f Cargo.toml ]; then
-            cargo check --workspace --target ${{ matrix.target }}
+            cargo check --locked -p pec-core --no-default-features --features proto --target ${{ matrix.target }}
           else
             echo "No root Cargo.toml detected, skipping wasm32 check."
           fi
+
+      - name: Set up Node for WASM execution
+        if: matrix.target == 'wasm32-unknown-unknown'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Execute and compare WASM simulator
+        if: matrix.target == 'wasm32-unknown-unknown'
+        run: |
+          cargo build --locked --release -p pec-core --example wasm-sim --target wasm32-unknown-unknown
+          node scripts/check-wasm.mjs
+
+      - name: Compare native simulation and OpenSSL fixture
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        run: |
+          cargo run --quiet --locked -p pec-core --example simulate > "$RUNNER_TEMP/native.csv"
+          cmp crates/pec-core/fixtures/simulation.csv "$RUNNER_TEMP/native.csv"
+          python3 scripts/openssl-vector.py > "$RUNNER_TEMP/openssl-frame.txt"
+          cmp crates/pec-core/fixtures/openssl-frame.txt "$RUNNER_TEMP/openssl-frame.txt"
+          cargo test --locked --workspace --all-features --doc
+          cargo package --locked -p pec-core --all-features
 
   schema-validation:
     name: Protobuf Schema Validation
@@ -92,10 +117,19 @@ jobs:
         with:
           version: "1.30.0"
 
-      - name: Lint Protobuf Schemas
-        uses: bufbuild/buf-lint-action@v1
+      - name: Install Rust for Prost generation
+        uses: dtolnay/rust-toolchain@1.90.0
         with:
-          input: "spec/proto"
+          components: rustfmt
+
+      - name: Install pinned local Prost plugin
+        run: cargo install --locked --version 0.4.0 protoc-gen-prost
+
+      - name: Lint and compile draft schemas
+        run: |
+          buf lint spec/proto
+          buf build spec/proto --as-file-descriptor-set -o "$RUNNER_TEMP/pec-draft.pb"
+          scripts/generate-protos.sh --check
 
   documentation-check:
     name: Documentation Integrity & Style Check
