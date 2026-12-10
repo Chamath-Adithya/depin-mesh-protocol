@@ -13,6 +13,12 @@ With Rust and Cargo (tested on Rust 1.90.0), run from the repository root:
 cargo run --locked -p pec-core --example simulate
 ```
 
+Use the [checked-in CSV](crates/pec-core/fixtures/simulation.csv) to inspect
+the result without installing Rust. The
+[packaged-crate check](scripts/verify-preview-package.sh) builds the crate
+locally, then repeats the tests and demo from the extracted archive. The
+[research preview candidate](CHANGELOG.md) is available from this checkout.
+
 The simulator prints 18 synthetic cases as CSV. In `known-common-domain`, two
 keys contribute one supporting vote. In `coherent-false-readings`, two groups
 report readings within tolerance and the verifier returns `Valid` even though
