@@ -152,3 +152,7 @@ This project is dual-licensed under:
 * MIT License ([LICENSE-MIT](LICENSE-MIT))
 
 Contributions must adhere to the formal submission process detailed in [CONTRIBUTING.md](docs/CONTRIBUTING.md).
+
+## Research verification
+
+See the [research roadmap](docs/RESEARCH_VERIFICATION.md) for the evidence required to move from arithmetic and schema checks to interoperability and field experiments.
