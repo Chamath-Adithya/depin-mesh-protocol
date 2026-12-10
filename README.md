@@ -29,6 +29,7 @@ policy passed.
 
 - [Preview policy, frame format, threat model and claims](docs/RESEARCH-PREVIEW.md)
 - [Reproduce the software evaluation](docs/EVALUATION.md)
+- [Research preview changelog](CHANGELOG.md)
 - [ESP32 bench plan](firmware/README.md)
 - [RFC-0001 architecture and open hypotheses](spec/RFC-0001-PHYSICAL-EVIDENCE-CONSENSUS.md)
 - [Contributing](docs/CONTRIBUTING.md), [governance](docs/GOVERNANCE.md), and [security reporting](docs/SECURITY.md)

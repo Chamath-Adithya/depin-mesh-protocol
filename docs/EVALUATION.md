@@ -20,7 +20,7 @@ cmp crates/pec-core/fixtures/openssl-frame.txt /tmp/pec-openssl-frame.txt
 buf lint spec/proto
 buf build spec/proto --as-file-descriptor-set -o /tmp/pec-draft.pb
 scripts/generate-protos.sh --check
-cargo package --locked -p pec-core --all-features
+scripts/verify-preview-package.sh
 ```
 
 The [case matrix](../crates/pec-core/fixtures/simulation.csv) is deterministic.
@@ -49,3 +49,13 @@ feature adds the checked-in Prost and Serde types. Its native tests cover
 claim and evidence encode/decode and signed Q64.64 word conversion. These are
 same-implementation transport checks. Interoperability with a second
 protobuf runtime remains open.
+
+## Verify an archive before distribution
+
+Run `scripts/verify-preview-package.sh /tmp/pec-preview` from a clean checkout
+of the candidate commit. It runs Cargo's package verification, extracts the
+archive into a temporary directory, checks the included license texts and case
+matrix, and runs the packaged tests and simulator. It copies the verified crate
+into the requested directory. Record its SHA-256 and the checkout revision for
+the release record. Rebuild and verify again from the approved tag before any
+distribution.
