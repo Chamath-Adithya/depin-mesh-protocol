@@ -94,6 +94,18 @@ mod tests {
     }
 
     #[test]
+    fn test_saturating_add_negative_underflow() {
+        assert_eq!(Q64::MIN + Q64(-1), Q64::MIN);
+        assert_eq!(Q64(i128::MIN + 1) + Q64(-1), Q64::MIN);
+    }
+
+    #[test]
+    fn test_saturating_sub_positive_overflow() {
+        assert_eq!(Q64::MAX - Q64(-1), Q64::MAX);
+        assert_eq!(Q64(i128::MAX - 1) - Q64(-1), Q64::MAX);
+    }
+
+    #[test]
     fn test_operator_overloads() {
         let one = Q64::ONE;
         let three = Q64::from_int(3);

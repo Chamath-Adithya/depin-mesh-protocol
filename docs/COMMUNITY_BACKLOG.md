@@ -13,7 +13,7 @@ This backlog contains actionable, highly scoped tasks designed for new contribut
 
 | Issue | Title | Subsystem Area | Complexity | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| [#1](https://github.com/Chamath-Adithya/depin-mesh-protocol/issues/1) | Implement Q64.64 Saturating Addition and Subtraction | `area/math` | Beginner | Open |
+| [#1](https://github.com/Chamath-Adithya/depin-mesh-protocol/issues/1) | Implement Q64.64 Saturating Addition and Subtraction | `area/math` | Beginner | Implemented on main. GitHub issue remains open. |
 | [#2](https://github.com/Chamath-Adithya/depin-mesh-protocol/issues/2) | Setup Protobuf Code Generation via buf and prost | `area/proto` | Intermediate | Open |
 | [#3](https://github.com/Chamath-Adithya/depin-mesh-protocol/issues/3) | Enrich CORDIC Transcendental Formulations in RFC-0001 | `area/docs` | Beginner | Open |
 
@@ -21,7 +21,7 @@ This backlog contains actionable, highly scoped tasks designed for new contribut
 
 ## Issue 1: Implement Q64.64 Saturating Addition and Subtraction
 
-* **GitHub Issue**: [#1](https://github.com/Chamath-Adithya/depin-mesh-protocol/issues/1) (Status: Open on GitHub)
+* **GitHub Issue**: [#1](https://github.com/Chamath-Adithya/depin-mesh-protocol/issues/1) (implementation and tests are on main, pending issue triage)
 * **Title**: `[Good First Issue]: Implement Q64.64 Saturating Addition and Subtraction`
 * **Labels**: `good first issue`, `help wanted`, `area/math`, `crates/pec-core`
 * **Mentor**: `@depinmesh-core`
