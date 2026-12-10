@@ -2,14 +2,18 @@
 
 ```text
 Document: ARCHITECTURE.md
-Status: Architectural Baseline
+Status: Proposed Architecture
 Audience: Systems Architects, Core Developers, Cryptographic Engineers
 Version: 0.1.0-alpha
 ```
 
+The [research-preview profile](RESEARCH-PREVIEW.md) specifies the implemented
+single-batch appraisal. The network, graph, VM, and settlement below are research
+targets.
+
 ## 1. System Overview
 
-The DePIN-Mesh Physical Evidence Consensus (PEC) protocol provides deterministic verification of physical phenomena reported by distributed embedded devices. Rather than relying on simple cryptographic signature verification, PEC implements an empirical evaluation pipeline based on remote attestation standards (IETF RATS RFC 9334), graph-based conflict resolution, and deterministic fixed-point physics models.
+The DePIN-Mesh Physical Evidence Consensus (PEC) protocol proposes appraisal of claims from distributed embedded devices in an evaluation pipeline based on remote attestation standards (IETF RATS RFC 9334), graph-based conflict resolution, and deterministic fixed-point physics models.
 
 ```text
 +-------------------------------------------------------------------------------+
@@ -54,7 +58,7 @@ The edge boundary consists of physical sensors paired directly with secure silic
 
 The relayer topology forms an unpermissioned peer-to-peer transport network:
 * **Evidence Ingestion**: Accepts signed `PhysicalEvidenceObject` payloads via QUIC or gRPC.
-* **Deduplication and Caching**: Computes canonical `evidence_id = SHA-256(canonical_protobuf_bytes)` and deduplicates across gossiped routes.
+* **Deduplication and Caching**: Requires a versioned identity preimage and deduplication rules. Generic protobuf serialization does not define canonical bytes.
 * **Batching and Epoch Windows**: Groups evidence into temporal discretization epochs matching physical relaxation time constants (for example, 10-second consensus epochs).
 
 ### 2.3 Physical Evidence Hypergraph (`crates/pec-core`)
@@ -81,7 +85,7 @@ The deterministic evaluation engine executes identically across all verification
 | :--- | :--- | :--- |
 | **Private Key Extraction** | Extracted key can sign arbitrary fabricated telemetry indefinitely. | Silicon RoT with monotonic counters; physics invariant cross-checks detect fabricated signals. |
 | **Sybil Replication** | Single operator creates thousands of virtual nodes with simulated data. | Dependency matrix collapses $N_{eff} \to 1.0$ due to identical hardware fingerprints and zero spatial divergence. |
-| **Environmental Spoofing** | Adversary alters local environment (such as heating a temperature probe with a lighter). | Spatial correlation envelopes ($I_4$) and active challenge-response protocols expose boundary discontinuities. |
+| **Environmental Spoofing** | Adversary alters local environment (such as heating a temperature probe with a lighter). | Spatial correlation envelopes ($I_4$) and active challenge-response protocols would need evaluation against labelled boundary cases. |
 | **Replay Attacks** | Capturing valid past telemetry and replaying it during peak reward windows. | Freshness verification ($F_0 - F_3$) bound to protocol challenge nonces and monotonic hardware counters. |
 | **Transducer Drift** | Aging sensors reporting degraded telemetry. | Dynamic tolerance threshold $\epsilon_E$ incorporates time-since-calibration drift penalties $\kappa_{drift}(t - t_0)$. |
 

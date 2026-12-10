@@ -7,9 +7,9 @@ members = [
 [workspace.package]
 version = "0.1.0-alpha"
 edition = "2021"
-authors = ["DePIN-Mesh Protocol Working Group <architect@depinmesh.org>"]
+authors = ["DePIN-Mesh Protocol Contributors"]
 license = "Apache-2.0 OR MIT"
-repository = "https://github.com/depin-mesh/depin-mesh-protocol"
+repository = "https://github.com/Chamath-Adithya/depin-mesh-protocol"
 readme = "README.md"
 
 [profile.release]

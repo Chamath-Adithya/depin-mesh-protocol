@@ -16,10 +16,9 @@ body:
       options:
         - "spec: Formal Protocol Specifications (RFCs)"
         - "proto: Protobuf Schemas (v1)"
-        - "crates/pec-core: Core Data Structures / Q64.64 Math"
-        - "crates/pec-vm: Invariant Execution Engine / PEH Solver"
-        - "firmware: Embedded Transducer / RoT Logic"
-        - "relayer: P2P Transport and Synchronization"
+        - "crates/pec-core: Q64.64 math / signed evidence preview"
+        - "firmware: ESP32 bench plan"
+        - "relayer: Proposed transport and synchronization"
         - "docs: Documentation & Governance"
     validations:
       required: true
@@ -50,9 +49,9 @@ body:
   - type: textarea
     id: invariant-state
     attributes:
-      label: Invariant or Consensus State Divergence
+      label: Expected and observed behavior
       description: Describe the expected versus observed physical invariant state or Q64.64 evaluation.
-      placeholder: "Expected invariant I_0 to evaluate to VALID, but observed CONTESTED with epsilon_E = ..."
+      placeholder: "Expected the same report after permuting frames. The supporting domain count changed."
     validations:
       required: true
   - type: textarea

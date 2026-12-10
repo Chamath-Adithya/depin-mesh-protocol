@@ -1,0 +1,8 @@
+version: v1
+plugins:
+  - plugin: prost
+    out: .
+    strategy: all
+    opt:
+      - 'type_attribute=.=#[derive(serde::Serialize)]'
+      - 'type_attribute=.=#[derive(serde::Deserialize)]'
