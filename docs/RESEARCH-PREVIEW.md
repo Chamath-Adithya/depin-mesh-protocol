@@ -98,3 +98,14 @@ budget, and evidence for domain assumptions.
 - Lamport, Shostak and Pease describe agreement among participants under
   explicit fault and communication assumptions. These batch experiments hold
   the input fixed and never exercise agreement on its membership. [The Byzantine Generals Problem](https://lamport.azurewebsites.net/pubs/byz.pdf)
+
+On Linux, the optional local verifier entry point `pec_core::replay::finalize_once`
+records each finalized context and challenge in a private persistent directory.
+It records all decisions, including inconclusive reports. Call it only after
+collecting the complete batch. Keep the ledger intact across restarts and
+restrict write access to the verifier operator. The filesystem must honor
+exclusive file creation and synchronization. A crash or storage error may consume
+a challenge without returning a report. Recovery uses a newly issued challenge.
+The ledger is local to one filesystem and grows by one file per finalized batch.
+Challenge issuance, trusted time, backup rollback protection and cross-node
+coordination remain operator or research work.

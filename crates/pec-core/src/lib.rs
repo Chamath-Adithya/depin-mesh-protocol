@@ -8,6 +8,8 @@ extern crate std;
 
 pub mod math;
 pub mod preview;
+#[cfg(all(feature = "std", target_os = "linux"))]
+pub mod replay;
 
 #[cfg(feature = "proto")]
 pub mod proto;

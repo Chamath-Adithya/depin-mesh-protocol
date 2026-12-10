@@ -119,6 +119,8 @@ jobs:
 
       - name: Install Rust for Prost generation
         uses: dtolnay/rust-toolchain@1.90.0
+        with:
+          components: rustfmt
 
       - name: Install pinned local Prost plugin
         run: cargo install --locked --version 0.4.0 protoc-gen-prost
