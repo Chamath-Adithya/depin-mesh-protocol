@@ -2,7 +2,7 @@ name: Research Preview CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "phase4/targeted-readiness" ]
   pull_request:
     branches: [ "main" ]
 
@@ -103,7 +103,7 @@ jobs:
           python3 scripts/openssl-vector.py > "$RUNNER_TEMP/openssl-frame.txt"
           cmp crates/pec-core/fixtures/openssl-frame.txt "$RUNNER_TEMP/openssl-frame.txt"
           cargo test --locked --workspace --all-features --doc
-          cargo package --locked -p pec-core --all-features
+          scripts/verify-preview-package.sh
 
   schema-validation:
     name: Protobuf Schema Validation
