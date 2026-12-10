@@ -6,12 +6,25 @@ authors.workspace = true
 license.workspace = true
 repository.workspace = true
 readme = "README.md"
-description = "Core data structures, deterministic Q64.64 fixed-point math, and PEH primitives for DePIN-Mesh"
+description = "Deterministic Q64.64 arithmetic and a research-preview evidence verifier for DePIN-Mesh"
 
 [features]
 default = ["std"]
 std = []
+proto = ["dep:prost", "dep:serde"]
 
 [dependencies]
 
-[dev-dependencies]
+ed25519-dalek = { version = "2.2", default-features = false }
+
+prost = { version = "0.13", default-features = false, features = ["derive"], optional = true }
+serde = { version = "1", default-features = false, features = ["alloc", "derive"], optional = true }
+
+[[example]]
+name = "simulate"
+required-features = ["std"]
+
+[[example]]
+name = "wasm-sim"
+crate-type = ["cdylib"]
+required-features = ["std"]

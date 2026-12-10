@@ -59,9 +59,8 @@ representative at an online or offline event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders responsible for enforcement at
-security@depinmesh.org. All complaints will be reviewed and investigated
-promptly and fairly.
+reported privately to a repository maintainer. If you need their contact
+information, ask for a private channel before sharing incident details.
 
 All community leaders are obligated to respect the privacy and security of the
 reporter of any incident.

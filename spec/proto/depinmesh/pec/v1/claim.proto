@@ -26,7 +26,7 @@ enum PhysicalAssuranceLevel {
   PHYSICAL_ASSURANCE_LEVEL_PA_7 = 8;   // Passive invariant conservation verified (I_0 - I_3)
   PHYSICAL_ASSURANCE_LEVEL_PA_8 = 9;   // Full invariant conservation verified (I_0 - I_6)
   PHYSICAL_ASSURANCE_LEVEL_PA_9 = 10;  // Active challenge-response verified (C_0 - C_2)
-  PHYSICAL_ASSURANCE_LEVEL_PA_10 = 11; // Multi-modality invariant proof with tamper-resistant RoT
+  PHYSICAL_ASSURANCE_LEVEL_PA_10 = 11; // Proposed multi-modality appraisal with a tamper-resistant RoT
 }
 
 // Temporal validity tier relative to phenomenon relaxation times (F_0 to F_3).
@@ -59,7 +59,7 @@ message AssuranceCoordinate {
 
 // Physical Claim submitted to or produced by the DePIN-Mesh protocol.
 message PhysicalClaim {
-  // Unique 256-bit claim identifier: SHA-256(claim_content)
+  // Proposed 256-bit claim ID. The claim preimage is TBD.
   bytes claim_id = 1;
 
   // Domain or physical topic identifier (for example, "energy.solar.generation.kwh")

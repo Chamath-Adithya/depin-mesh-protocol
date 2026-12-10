@@ -1,9 +1,6 @@
-# DePIN-Mesh Relayer Service
+# Relayer design placeholder
 
-This directory contains the peer-to-peer evidence transport and hypergraph synchronization daemon.
-
-## Functional Scope
-
-* **P2P Transport**: High-throughput QUIC and gRPC streaming listeners for edge device telemetry ingestion.
-* **Hypergraph Gossip**: Decentralized gossip protocol disseminating `PhysicalEvidenceObject` payloads across verification nodes.
-* **Epoch Batching**: Discretization of continuous physical telemetry into consensus epochs for PEC-VM batch evaluation.
+The simulator appraises caller-supplied in-memory batches. A network relayer
+would need explicit batch membership and ordering rules, admission control,
+authentication, persistent challenge state, fault assumptions and tests for
+partitions and omission. See the [draft RFC](../spec/RFC-0001-PHYSICAL-EVIDENCE-CONSENSUS.md).
